@@ -59,18 +59,24 @@ public class SecurityConfiguration {
         return provider;
     }
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+            throws Exception {
 
         http
             .authenticationProvider(authenticationProvider())
             .authenticationProvider(managerAuthenticationProvider())
+
             .csrf(csrf -> csrf.disable())
+
             .authorizeHttpRequests(auth -> auth
-               
-                .requestMatchers("/manager").hasRole("MANAGER")
-                
+
+                .requestMatchers("/admin").hasRole("ADMIN")
+
+                .requestMatchers("/user").hasRole("USER")
+
                 .anyRequest().authenticated()
             )
+
             .httpBasic(Customizer.withDefaults());
 
         return http.build();

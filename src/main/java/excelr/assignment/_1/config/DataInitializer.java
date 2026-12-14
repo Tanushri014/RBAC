@@ -30,6 +30,17 @@ public class DataInitializer implements CommandLineRunner {
 			userRepository.save(u);
 		}
 		
+		if(userRepository.findByUserName("USER1").isEmpty()) {
+
+		    Admin u = new Admin();
+
+		    u.setRole("USER");
+		    u.setUserName("USER1");
+		    u.setUserPassword(passwordEncoder.encode("1234"));
+
+		    userRepository.save(u);
+		}
+		
 	}
 
 }
