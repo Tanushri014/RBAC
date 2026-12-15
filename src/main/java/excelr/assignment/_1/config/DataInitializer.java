@@ -26,11 +26,22 @@ public class DataInitializer implements CommandLineRunner {
 		if(userRepository.findByUserName("ADMIN1").isEmpty()) {
 			//create user 
 			User u=new User();
-			u.setRoles(Set.of(Role.ADMIN));
+			u.setRoles(Set.of(Role.ADMIN,Role.MODERATOR,Role.USER));
 			u.setUserName("ADMIN1");
 			u.setUserPassword(passwordEncoder.encode("1234"));
 			
 			userRepository.save(u);
+		}
+		
+		if(userRepository.findByUserName("MODERATOR1").isEmpty()) {
+
+		    User u = new User();
+
+		    u.setRoles(Set.of(Role.MODERATOR));
+		    u.setUserName("MODERATOR1");
+		    u.setUserPassword(passwordEncoder.encode("1234"));
+
+		    userRepository.save(u);
 		}
 		
 		if(userRepository.findByUserName("USER1").isEmpty()) {

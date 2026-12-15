@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class AuthController {
 	
-	@GetMapping("/manager")
-    public String managerAccess() {
-        return "Welcome Manager! Access granted.";
+	@GetMapping("/health")
+    public String healthAccess() {
+        return "Welcome health! Access granted.";
     }
 }

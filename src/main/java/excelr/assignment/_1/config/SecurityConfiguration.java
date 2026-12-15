@@ -8,8 +8,10 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.AuthenticationSuccessHandler;
 
 import excelr.assignment._1.security.CustomUserDetailsService;
 
@@ -35,28 +37,55 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
-            throws Exception {
+    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
         http
             .authenticationProvider(authenticationProvider())
 
-            .csrf(csrf -> csrf.disable())
-
             .authorizeHttpRequests(auth -> auth
-            		.requestMatchers("/public").permitAll()
-
+                .requestMatchers("/login", "/health", "/css/**").permitAll()
                 .requestMatchers("/admin").hasRole("ADMIN")
-
-                .requestMatchers("/user").hasRole("USER")
-
                 .requestMatchers("/moderator").hasRole("MODERATOR")
-
+                .requestMatchers("/user").hasRole("USER")
                 .anyRequest().authenticated()
             )
 
-            .httpBasic(Customizer.withDefaults());
+            .formLogin(form -> form
+                .loginPage("/login")                 // your custom page (GET)
+                .loginProcessingUrl("/login")        // Spring handles the POST here
+                .successHandler(roleBasedSuccessHandler())
+                .failureUrl("/login?error")
+                .permitAll()
+            )
+
+            .logout(logout -> logout
+                .logoutSuccessUrl("/login?logout")
+                .permitAll()
+            )
+
+            .httpBasic(Customizer.withDefaults());   // optional: keeps Postman/curl tests working
 
         return http.build();
     }
+
+    @Bean
+    public AuthenticationSuccessHandler roleBasedSuccessHandler() {
+        return (request, response, authentication) -> {
+            var roles = authentication.getAuthorities().stream()
+                    .map(GrantedAuthority::getAuthority)
+                    .toList();
+
+            // Check the highest role first, since ADMIN1 has all three roles
+            if (roles.contains("ROLE_ADMIN")) {
+                response.sendRedirect("/admin");
+            } else if (roles.contains("ROLE_MODERATOR")) {
+                response.sendRedirect("/moderator");
+            } else {
+                response.sendRedirect("/user");
+            }
+        };
+    }
+    
+    
+    //based on credtials direct the user to their respective pages 
 }
