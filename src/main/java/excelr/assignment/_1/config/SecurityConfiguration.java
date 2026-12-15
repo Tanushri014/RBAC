@@ -44,6 +44,7 @@ public class SecurityConfiguration {
 
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/login", "/health", "/css/**").permitAll()
+                .requestMatchers("/restrict").denyAll()
                 .requestMatchers("/admin").hasRole("ADMIN")
                 .requestMatchers("/moderator").hasRole("MODERATOR")
                 .requestMatchers("/user").hasRole("USER")
