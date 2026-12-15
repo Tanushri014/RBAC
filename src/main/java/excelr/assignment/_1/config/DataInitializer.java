@@ -1,11 +1,14 @@
 package excelr.assignment._1.config;
 
+import java.util.Set;
+
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-import excelr.assignment._1.entity.Admin;
+import excelr.assignment._1.entity.User;
+import excelr.assignment._1.enums.Role;
 import excelr.assignment._1.repository.UserRepository;
 
 @Configuration
@@ -22,8 +25,8 @@ public class DataInitializer implements CommandLineRunner {
 		
 		if(userRepository.findByUserName("ADMIN1").isEmpty()) {
 			//create user 
-			Admin u=new Admin();
-			u.setRole("ADMIN");
+			User u=new User();
+			u.setRoles(Set.of(Role.ADMIN));
 			u.setUserName("ADMIN1");
 			u.setUserPassword(passwordEncoder.encode("1234"));
 			
@@ -32,9 +35,9 @@ public class DataInitializer implements CommandLineRunner {
 		
 		if(userRepository.findByUserName("USER1").isEmpty()) {
 
-		    Admin u = new Admin();
+		    User u = new User();
 
-		    u.setRole("USER");
+		    u.setRoles(Set.of(Role.USER));
 		    u.setUserName("USER1");
 		    u.setUserPassword(passwordEncoder.encode("1234"));
 
